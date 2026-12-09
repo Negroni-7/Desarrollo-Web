@@ -1,0 +1,8 @@
+# Generado por Conexion/setup.py y vault-init: llaves privadas, tokens y contraseñas de prueba (no se suben).
+runtime/
+.env
+# Dependencias y resultados locales de las pruebas
+node_modules/
+Pruebas/resultados/
+__pycache__/
+*.pyc

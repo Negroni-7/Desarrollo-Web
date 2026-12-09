@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viña Urbana - Vinos Boutique</title>
+    <!-- Bootstrap local (vendor/): mismo origen, compatible con la CSP -->
+    <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!------------------- Navbar -------------------->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">Viña Urbana</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Desplegar navegación">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#catalogo">Catálogo</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#recomendados">Recomendaciones</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#nosotros">Nosotros</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#degustaciones">Degustaciones y Maridaje</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
+                </ul>
+            </div>
+            <!-- Botones de carrito y usuario -->
+            <div class="d-flex ms-3 align-items-center">
+                <button class="btn btn-outline-light position-relative me-2" id="btnCart" data-action="abrir-carrito" aria-label="Abrir carrito">
+                    <i class="bi bi-cart3"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartCount">0</span>
+                </button>
+                <button class="btn btn-outline-light" id="btnUser" data-action="abrir-usuario" aria-label="Mi cuenta">
+                    <i class="bi bi-person"></i><span id="userLabel" class="ms-1 d-none d-sm-inline"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Avisos globales -->
+    <div id="toastArea" class="toast-area" role="status" aria-live="polite"></div>
+
+    <!------------------- Hero Section -------------------->
+    <section class="hero-section">
+        <div class="container">
+            <h1> Viña Urbana</h1>
+            <p class="lead mb-4"> Descubre vinos boutique de productores artesanales chilenos</p>
+            <p class="lead mb-5"> Ediciones limitadas, sabores únicos, experiencias inolvidables</p>
+            <a href="#catalogo" class="btn btn-acento btn-lg me-3">Explorar Vinos</a>
+            <a href="#nosotros" class="btn btn-outline-light btn-lg">Conocer Más</a>
+        </div>
+    </section>
+
+    <!-------------------- FILTROS ---------------------->
+    <section class="py-4 bg-white">
+        <div class="container">
+            <div class="d-flex justify-content-center gap-3 flex-wrap" id="filtros">
+                <button class="btn btn-acento active filter-btn" data-action="filtrar" data-filter="todos">
+                    <i class="bi bi-grid me-2"></i>Todos
+                </button>
+                <button class="btn btn-outline-secondary filter-btn" data-action="filtrar" data-filter="tinto">
+                    <i class="bi bi-droplet me-2"></i>Tintos
+                </button>
+                <button class="btn btn-outline-secondary filter-btn" data-action="filtrar" data-filter="blanco">
+                    <i class="bi bi-droplet-half me-2"></i>Blancos
+                </button>
+                <button class="btn btn-outline-secondary filter-btn" data-action="filtrar" data-filter="rosado">
+                    <i class="bi bi-droplet me-2"></i>Rosados
+                </button>
+                <button class="btn btn-outline-secondary filter-btn" data-action="filtrar" data-filter="especial">
+                    <i class="bi bi-star me-2"></i>Especiales
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-----------------------CATÁLOGO (GET /api/v1/products → inventory) ------------------------>
+    <section id="catalogo" class="py-5">
+        <div class="container">
+            <h2 class="text-center section-title mb-5">Nuestros Vinos</h2>
+            <div id="catalogoEstado" class="estado-carga" aria-live="polite"></div>
+            <div class="row g-4" id="catalogoGrid" data-estado="cargando"></div>
+        </div>
+    </section>
+
+    <!---------------------- Recomendados (GET /api/v1/products?recomendado=true) ----------------->
+    <section id="recomendados" class="py-5 bg-white">
+        <div class="container">
+            <h2 class="text-center section-title mb-5">Recomendados para ti</h2>
+            <div id="recomendadosEstado" class="estado-carga" aria-live="polite"></div>
+            <div class="carousel-wrapper">
+                <div class="carousel-track" id="carouselTrack"></div>
+                <button class="carousel-btn carousel-btn-left" data-action="carrusel" data-dir="-1" aria-label="Anterior">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <button class="carousel-btn carousel-btn-right" data-action="carrusel" data-dir="1" aria-label="Siguiente">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-------------------- NOSOTROS -------------------->
+    <section id="nosotros" class="py-5">
+        <div class="container">
+            <div class="row align-items-stretch">
+                <div class="col-lg-7 mb-4 mb-lg-0">
+                    <h2 class="section-title mb-4">Nuestra Historia</h2>
+                    <div class="nosotros-texto">
+                        <p class="lead">Viña Urbana nace del amor por los vinos boutique y los productores artesanales chilenos.</p>
+                        <p class="lead">Todo comenzó en 2018, en una pequeña esquina de Providencia, con una idea sencilla: los mejores vinos de Chile no siempre están en las góndolas de los supermercados.</p>
+                        <p class="lead">Recorrimos valles y viñedos pequeños, desde la costa fría hasta los cerros del Maipo, buscando enólogos y familias que cosechan a mano y embotellan en cantidades reducidas. Así nació Viña Urbana, un puente entre esos productores artesanales y quienes quieren descubrir algo distinto sin salir de Santiago.</p>
+                        <p class="lead">Hoy seleccionamos más de 200 etiquetas exclusivas de cinco regiones vitivinícolas, con degustaciones semanales gratuitas y asesoría de maridaje personalizada. Y si el vino no te convence, lo devolvemos sin preguntas.</p>
+                    </div>
+                </div>
+                <div class="col-lg-5 d-flex align-items-stretch justify-content-center">
+                    <img src="images/sobre-nosotros.jpg" class="img-fluid rounded shadow img-cover" alt="Sobre Nosotros">
+                </div>
+            </div>
+            <div class="row text-center mt-5">
+                <div class="col-6 col-md-3 mb-4">
+                    <i class="bi bi-award fs-1 txt-acento"></i>
+                    <h5 class="mt-3">200+</h5>
+                    <p class="text-muted mb-0">Etiquetas exclusivas</p>
+                </div>
+                <div class="col-6 col-md-3 mb-4">
+                    <i class="bi bi-geo-alt fs-1 txt-acento"></i>
+                    <h5 class="mt-3">5</h5>
+                    <p class="text-muted mb-0">Regiones vinícolas</p>
+                </div>
+                <div class="col-6 col-md-3 mb-4">
+                    <i class="bi bi-calendar-check fs-1 txt-acento"></i>
+                    <h5 class="mt-3">7</h5>
+                    <p class="text-muted mb-0">Degustaciones/semana</p>
+                </div>
+                <div class="col-6 col-md-3 mb-4">
+                    <i class="bi bi-chat-dots fs-1 txt-acento"></i>
+                    <h5 class="mt-3">100%</h5>
+                    <p class="text-muted mb-0">Asesoría personalizada</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-------------------- Degustación (tastings) ---------------------->
+    <section id="degustaciones" class="py-5 bg-white">
+        <div class="container">
+            <h2 class="text-center section-title mb-4">Degustaciones</h2>
+            <p class="text-center text-muted mb-5">Descubre nuestros paquetes de degustación y vive una experiencia única con los mejores vinos</p>
+
+            <div id="paquetesEstado" class="estado-carga" aria-live="polite"></div>
+            <div class="row g-4" id="paquetesGrid"></div>
+
+            <!-- Formulario de Reserva (POST /api/v1/tastings/reservations) -->
+            <div class="row mt-5" id="formulario-reserva">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card degustacion-card">
+                        <div class="card-body p-4">
+                            <h3 class="text-center mb-2 txt-oscuro">Reserva tu Degustación</h3>
+                            <p class="text-center text-muted small mb-4">Atendemos de lunes a sábado. Debes iniciar sesión para confirmar la reserva.</p>
+                            <form id="formReserva" novalidate>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="resNombre">Nombre completo *</label>
+                                        <input type="text" class="form-control" id="resNombre" name="nombre" placeholder="Tu nombre" required minlength="2" maxlength="80">
+                                        <div class="invalid-feedback">Ingresa tu nombre (mínimo 2 caracteres).</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="resEmail">Email *</label>
+                                        <input type="email" class="form-control" id="resEmail" name="email" placeholder="tu@email.com" required>
+                                        <div class="invalid-feedback">Ingresa un correo válido.</div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="resTelefono">Teléfono *</label>
+                                        <input type="tel" class="form-control" id="resTelefono" name="telefono" placeholder="+56 9 1234 5678" required pattern="\+?[0-9 ]{8,16}">
+                                        <div class="invalid-feedback">Formato: +56 9 1234 5678 (8 a 16 dígitos).</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="resPaquete">Paquete *</label>
+                                        <select class="form-select" id="resPaquete" name="paqueteId" required>
+                                            <option value="" selected>Seleccionar...</option>
+                                        </select>
+                                        <div class="invalid-feedback">Selecciona un paquete.</div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label" for="resFecha">Fecha preferida *</label>
+                                        <input type="date" class="form-control" id="resFecha" name="fecha" required>
+                                        <div class="invalid-feedback">Selecciona una fecha válida.</div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label" for="resHora">Hora preferida *</label>
+                                        <select class="form-select" id="resHora" name="hora" required>
+                                            <option value="" selected>Elige primero la fecha</option>
+                                        </select>
+                                        <div class="invalid-feedback">Selecciona un horario con cupos.</div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label" for="resPersonas">Cantidad de personas *</label>
+                                        <select class="form-select" id="resPersonas" name="personas" required>
+                                            <option value="" selected>Seleccionar...</option>
+                                        </select>
+                                        <div class="invalid-feedback">Indica cuántas personas asistirán.</div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="resComentarios">Comentarios adicionales</label>
+                                    <textarea class="form-control" id="resComentarios" name="comentarios" rows="3" maxlength="500" placeholder="¿Algún vino en particular que te gustaría probar? ¿Alguna alergia o restricción alimentaria?"></textarea>
+                                </div>
+                                <div id="resTotal" class="mb-3 text-end fw-bold txt-acento"></div>
+                                <div id="resMensaje" class="mb-3" aria-live="polite"></div>
+                                <button type="submit" class="btn btn-acento btn-lg w-100" id="btnReservar">
+                                    <i class="bi bi-calendar-check me-2"></i>Confirmar Reserva
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!--------------  CONTACTO (POST /api/v1/contact → clients) --------------------->
+    <section id="contacto" class="py-5">
+        <div class="container">
+            <h2 class="text-center section-title mb-4">Contáctanos</h2>
+            <p class="text-center text-muted mb-5">¿Tienes alguna pregunta? Estamos aquí para ayudarte</p>
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-body p-4">
+                            <h4 class="mb-4">Envíanos un mensaje</h4>
+                            <form id="formContacto" novalidate>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="ctNombre">Nombre *</label>
+                                        <input type="text" class="form-control" id="ctNombre" name="nombre" placeholder="Tu nombre" required minlength="2" maxlength="80">
+                                        <div class="invalid-feedback">Ingresa tu nombre (mínimo 2 caracteres).</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="ctEmail">Email *</label>
+                                        <input type="email" class="form-control" id="ctEmail" name="email" placeholder="tu@email.com" required>
+                                        <div class="invalid-feedback">Ingresa un correo válido.</div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="ctAsunto">Asunto *</label>
+                                    <select class="form-select" id="ctAsunto" name="asunto" required>
+                                        <option value="" selected>Seleccionar...</option>
+                                        <option>Consulta sobre vinos</option>
+                                        <option>Pedido especial</option>
+                                        <option>Degustación privada</option>
+                                        <option>Otro</option>
+                                    </select>
+                                    <div class="invalid-feedback">Selecciona un asunto.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="ctMensaje">Mensaje *</label>
+                                    <textarea class="form-control" id="ctMensaje" name="mensaje" rows="5" placeholder="Escribe tu mensaje aquí..." required minlength="5" maxlength="2000"></textarea>
+                                    <div class="invalid-feedback">El mensaje debe tener entre 5 y 2000 caracteres.</div>
+                                </div>
+                                <div id="ctResultado" class="mb-3" aria-live="polite"></div>
+                                <button type="submit" class="btn btn-acento w-100" id="btnContacto">
+                                    <i class="bi bi-send me-2"></i>Enviar Mensaje
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card h-100 card-oscura">
+                        <div class="card-body p-4">
+                            <h4 class="mb-4">Información de Contacto</h4>
+                            <p><i class="bi bi-geo-alt-fill me-3 txt-acento"></i>Av. Providencia 1234, Santiago</p>
+                            <p><i class="bi bi-telephone-fill me-3 txt-acento"></i>+56 9 1234 5678</p>
+                            <p><i class="bi bi-envelope-fill me-3 txt-acento"></i>contacto@vinaurbana.cl</p>
+                            <p><i class="bi bi-clock-fill me-3 txt-acento"></i>Lun-Sáb: 10:00 - 21:00</p>
+                            <hr class="hr-claro">
+                            <h6 class="mb-3">Síguenos</h6>
+                            <div>
+                                <a href="#" class="text-white me-3 fs-4" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                                <a href="#" class="text-white me-3 fs-4" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                                <a href="#" class="text-white fs-4" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INFORMACIÓN IMPORTANTE -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center section-title mb-5">Información Importante</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 text-center border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <i class="bi bi-shield-lock fs-1 mb-3 txt-acento"></i>
+                            <h5>Pago Seguro</h5>
+                            <p class="text-muted">Pagas en la página del proveedor de pagos: Viña Urbana nunca ve los datos de tu tarjeta.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <i class="bi bi-truck fs-1 mb-3 txt-acento"></i>
+                            <h5>Envíos a Todo Chile</h5>
+                            <p class="text-muted">Realizamos envíos a todo el país. Despacho gratis en compras sobre $50.000 en Providencia. Tiempo de entrega: 2-5 días hábiles.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <i class="bi bi-person-exclamation fs-1 mb-3 txt-acento"></i>
+                            <h5>Edad Mínima</h5>
+                            <p class="text-muted">Venta exclusiva a mayores de 18 años.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer-vu">
+        <div class="container py-5">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h5 class="mb-3"><i class="bi bi-cup-straw me-2"></i>Viña Urbana</h5>
+                    <p>Tu tienda de vinos boutique en Providencia. Vinos exclusivos de productores artesanales chilenos.</p>
+                    <div class="mt-3">
+                        <a href="#" class="text-white me-3 fs-5" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-white me-3 fs-5" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-white fs-5" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4">
+                    <h6 class="text-white mb-3">Tienda</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#catalogo" class="footer-link" data-action="filtrar-enlace" data-filter="tinto">Vinos Tintos</a></li>
+                        <li class="mb-2"><a href="#catalogo" class="footer-link" data-action="filtrar-enlace" data-filter="blanco">Vinos Blancos</a></li>
+                        <li class="mb-2"><a href="#catalogo" class="footer-link" data-action="filtrar-enlace" data-filter="rosado">Vinos Rosados</a></li>
+                        <li class="mb-2"><a href="#catalogo" class="footer-link" data-action="filtrar-enlace" data-filter="especial">Ediciones Limitadas</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4">
+                    <h6 class="text-white mb-3">Empresa</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#nosotros" class="footer-link">Sobre Nosotros</a></li>
+                        <li class="mb-2"><a href="#degustaciones" class="footer-link">Degustaciones</a></li>
+                        <li class="mb-2"><a href="#contacto" class="footer-link">Contacto</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="hr-claro">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0">&copy; 2026 Viña Urbana. Todos los derechos reservados.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+                    <i class="bi bi-credit-card-2-front fs-4 text-white me-2"></i>
+                    <i class="bi bi-credit-card fs-4 text-white"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL VERIFICACIÓN DE EDAD -->
+    <div class="modal fade" id="ageModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="ageTitle">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-redondo">
+                <div class="modal-body text-center p-5 bg-vu-blanco">
+                    <div class="mb-4">
+                        <i class="bi bi-exclamation-triangle icono-grande txt-acento"></i>
+                    </div>
+                    <h3 class="mb-3 txt-oscuro" id="ageTitle">Verificación de Edad</h3>
+                    <p class="text-muted mb-4">Este sitio web contiene información sobre bebidas alcohólicas. Para continuar, debes ser mayor de 18 años.</p>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <button class="btn btn-acento btn-lg px-5" id="btnEdadSi" data-action="edad-si">Sí, tengo 18 años</button>
+                        <button class="btn btn-outline-secondary btn-lg px-5" data-action="edad-no">No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!------------------- CARRITO (POST /api/v1/orders/quote) -------------------->
+    <div class="cart-overlay" id="cartOverlay" data-action="cerrar-carrito"></div>
+    <div class="cart-sidebar" id="cartSidebar" aria-label="Carrito">
+        <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+            <h5 class="mb-0"><i class="bi bi-cart3 me-2"></i>Mi Carrito</h5>
+            <button class="btn btn-sm btn-outline-secondary" data-action="cerrar-carrito" aria-label="Cerrar carrito"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="flex-grow-1 overflow-auto p-3" id="cartItems"></div>
+        <div class="p-3 border-top">
+            <div id="cartAviso" class="small mb-2" aria-live="polite"></div>
+            <div class="d-flex justify-content-between mb-2">
+                <span>Subtotal:</span>
+                <strong id="cartSubtotal">$0</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-3 fs-5">
+                <span class="fw-bold">Total:</span>
+                <strong class="txt-acento" id="cartTotal">$0</strong>
+            </div>
+            <p class="small text-muted mb-2" id="cartFuente"></p>
+            <button class="btn btn-acento w-100" id="btnCheckout" data-action="checkout">
+                <i class="bi bi-lock me-2"></i>Ir a Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL CHECKOUT (POST /orders → POST /payments → proveedor) -->
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-labelledby="checkoutTitle">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+            <div class="modal-content modal-redondo-sm">
+                <div class="modal-header header-oscuro">
+                    <h5 class="modal-title" id="checkoutTitle"><i class="bi bi-bag-check me-2"></i>Checkout</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formCheckout" novalidate>
+                        <h6 class="mb-3">Datos de entrega</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="chNombre">Nombre de quien recibe *</label>
+                                <input class="form-control" id="chNombre" name="nombreReceptor" required minlength="2" maxlength="80">
+                                <div class="invalid-feedback">Mínimo 2 caracteres.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="chTelefono">Teléfono *</label>
+                                <input class="form-control" id="chTelefono" name="telefono" type="tel" required pattern="\+?[0-9 ]{8,16}" placeholder="+56 9 1234 5678">
+                                <div class="invalid-feedback">Formato: +56 9 1234 5678.</div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-8 col-md-6 mb-3">
+                                <label class="form-label" for="chCalle">Calle *</label>
+                                <input class="form-control" id="chCalle" name="calle" required minlength="2" maxlength="80">
+                                <div class="invalid-feedback">Ingresa la calle.</div>
+                            </div>
+                            <div class="col-4 col-md-3 mb-3">
+                                <label class="form-label" for="chNumero">Número *</label>
+                                <input class="form-control" id="chNumero" name="numero" required maxlength="10">
+                                <div class="invalid-feedback">Requerido.</div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label" for="chDepto">Depto.</label>
+                                <input class="form-control" id="chDepto" name="depto" maxlength="10">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="chComuna">Comuna *</label>
+                                <input class="form-control" id="chComuna" name="comuna" required minlength="2" maxlength="40">
+                                <div class="invalid-feedback">Ingresa la comuna.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="chRegion">Región *</label>
+                                <select class="form-select" id="chRegion" name="region" required></select>
+                                <div class="invalid-feedback">Selecciona la región.</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="chIndicaciones">Indicaciones</label>
+                            <input class="form-control" id="chIndicaciones" name="indicaciones" maxlength="200">
+                        </div>
+                    </form>
+                    <h6 class="mt-2">Resumen (calculado por el servidor)</h6>
+                    <div id="checkoutResumen" class="resumen-box" aria-live="polite"></div>
+                    <div id="checkoutMensaje" class="mt-3" aria-live="polite"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Seguir comprando</button>
+                    <button class="btn btn-acento" id="btnPagar" data-action="confirmar-pedido">
+                        <i class="bi bi-credit-card me-2"></i>Confirmar pedido y pagar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RESULTADO DE PAGO (?pago=<id> → POST /payments/{id}/verify) -->
+    <div class="modal fade" id="pagoModal" tabindex="-1" aria-labelledby="pagoTitle">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-redondo-sm">
+                <div class="modal-header header-oscuro">
+                    <h5 class="modal-title" id="pagoTitle"><i class="bi bi-receipt me-2"></i>Resultado del pago</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4" id="pagoResultado" aria-live="polite"></div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" data-action="ver-pedidos">Ver mis pedidos</button>
+                    <button class="btn btn-acento" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL USUARIO -->
+    <div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userTitle">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+            <div class="modal-content modal-redondo-sm">
+                <div class="modal-header header-oscuro">
+                    <h5 class="modal-title" id="userTitle"><i class="bi bi-person-circle me-2"></i>Mi Cuenta</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <!-- Sin sesión -->
+                    <div id="panelAnonimo">
+                        <ul class="nav nav-tabs mb-4">
+                            <li class="nav-item"><button class="nav-link active" data-action="tab-cuenta" data-tab="login" id="tabBtnLogin">Iniciar Sesión</button></li>
+                            <li class="nav-item"><button class="nav-link" data-action="tab-cuenta" data-tab="register" id="tabBtnRegister">Registrarse</button></li>
+                        </ul>
+                        <div id="loginAviso" aria-live="polite"></div>
+                        <div id="tabLogin">
+                            <form id="formLogin" novalidate>
+                                <div class="mb-3">
+                                    <label class="form-label" for="loginEmail">Email</label>
+                                    <input type="email" class="form-control" id="loginEmail" name="email" placeholder="tu@email.com" required autocomplete="username">
+                                    <div class="invalid-feedback">Ingresa un correo válido.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="loginPassword">Contraseña</label>
+                                    <input type="password" class="form-control" id="loginPassword" name="password" placeholder="••••••" required autocomplete="current-password">
+                                    <div class="invalid-feedback">Ingresa tu contraseña.</div>
+                                </div>
+                                <div id="loginMensaje" class="mb-3" aria-live="polite"></div>
+                                <button type="submit" class="btn btn-acento w-100" id="btnLogin">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
+                                </button>
+                            </form>
+                        </div>
+                        <div id="tabRegister" class="d-none">
+                            <form id="formRegistro" novalidate>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="regNombre">Nombre *</label>
+                                        <input type="text" class="form-control" id="regNombre" name="nombre" required minlength="2" maxlength="80">
+                                        <div class="invalid-feedback">Mínimo 2 caracteres.</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="regTelefono">Teléfono</label>
+                                        <input type="tel" class="form-control" id="regTelefono" name="telefono" placeholder="+56 9 1234 5678" pattern="\+?[0-9 ]{8,16}">
+                                        <div class="invalid-feedback">Formato: +56 9 1234 5678.</div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="regEmail">Email *</label>
+                                        <input type="email" class="form-control" id="regEmail" name="email" required autocomplete="username">
+                                        <div class="invalid-feedback">Ingresa un correo válido.</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="regNacimiento">Fecha de nacimiento *</label>
+                                        <input type="date" class="form-control" id="regNacimiento" name="fechaNacimiento" required>
+                                        <div class="invalid-feedback">Debes ser mayor de 18 años.</div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="regPassword">Contraseña *</label>
+                                    <input type="password" class="form-control" id="regPassword" name="password" required minlength="8" maxlength="128" autocomplete="new-password">
+                                    <div class="form-text">Mínimo 8 caracteres, con letras y números.</div>
+                                    <div class="invalid-feedback">Mínimo 8 caracteres, con letras y números.</div>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="regTerminos" name="aceptaTerminos" required>
+                                    <label class="form-check-label" for="regTerminos">Acepto los términos y declaro ser mayor de 18 años *</label>
+                                    <div class="invalid-feedback">Debes aceptar los términos.</div>
+                                </div>
+                                <div id="regMensaje" class="mb-3" aria-live="polite"></div>
+                                <button type="submit" class="btn btn-acento w-100" id="btnRegistro">
+                                    <i class="bi bi-person-plus me-2"></i>Crear Cuenta
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Con sesión -->
+                    <div id="panelSesion" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <div>
+                                <div class="fw-bold" id="sesionNombre"></div>
+                                <div class="small text-muted"><span id="sesionEmail"></span> · <span class="badge bg-secondary" id="sesionRol"></span></div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger" id="btnLogout" data-action="logout"><i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión</button>
+                        </div>
+                        <ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto" id="tabsSesion"></ul>
+                        <div id="contenidoSesion" aria-live="polite"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

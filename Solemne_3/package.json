@@ -1,0 +1,13 @@
+{
+  "name": "vinaurbana-e2e",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Pruebas de extremo a extremo (frontend → API Gateway → servicios → MongoDB) de la Evaluación 3",
+  "scripts": {
+    "test": "playwright test",
+    "test:criticos": "playwright test --grep @critico"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
