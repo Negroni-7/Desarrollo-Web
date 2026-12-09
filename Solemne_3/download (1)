@@ -1,6 +1,0 @@
-runtime
-.env
-FrontEnd
-Pruebas
-**/node_modules
-**/__pycache__
